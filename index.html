@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaccination Site Placement in Kenya</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d2733;--muted:#5a6672;--line:#dcd8cf;--accent:#1f5a8c;--accent2:#b3331b;--panel:#f0ede5}
+@media (prefers-color-scheme:dark){:root{--bg:#161b21;--fg:#e6e9ec;--muted:#9aa5b0;--line:#2c343d;--accent:#7fb2dd;--accent2:#f08c73;--panel:#1f262e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Times New Roman",serif}
+header{max-width:900px;margin:0 auto;padding:56px 24px 24px}
+header h1{font-size:2rem;line-height:1.2;margin:0 0 12px}
+header p{margin:2px 0;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem}
+.layout{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:0 24px 80px}
+nav{position:sticky;top:24px;align-self:start;font-family:system-ui,sans-serif;font-size:.9rem}
+nav h2{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+nav a{display:block;padding:4px 0;color:var(--fg);text-decoration:none;border-left:2px solid var(--line);padding-left:12px}
+nav a:hover{border-color:var(--accent);color:var(--accent)}
+main{min-width:0;max-width:720px}
+h2{font-size:1.5rem;margin:2.4em 0 .5em;padding-bottom:.2em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .3em}
+figure{margin:1.6em 0}
+figure img{max-width:100%;height:auto;display:block;margin:0 auto}
+figcaption{font:.88rem/1.45 system-ui,sans-serif;color:var(--muted);margin-top:.6em}
+.note{background:var(--panel);border-left:4px solid var(--accent2);padding:12px 16px;font-family:system-ui,sans-serif;font-size:.95rem}
+table{border-collapse:collapse;width:100%;font:.9rem/1.4 system-ui,sans-serif;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+a{color:var(--accent)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static}}
+</style>
+</head>
+<body>
+<header>
+<h1>Did the COVID-19 vaccination rollout in Kenya add bias to where sites were placed?</h1>
+<p>PPOL 6805: Final Project</p>
+<p>Fabiha Moin</p>
+<p><a href="https://github.com/YOUR-USERNAME/REPO-NAME">Code on GitHub</a></p>
+</header>
+<div class="layout">
+<nav aria-label="Table of contents">
+<h2>Contents</h2>
+<a href="#intro">Introduction</a>
+<a href="#litreview">Literature review</a>
+<a href="#hypotheses">Hypotheses and method</a>
+<a href="#data">Data</a>
+<a href="#eda">Exploratory analysis</a>
+<a href="#baseline">Inherited and added bias</a>
+<a href="#test1">Test 1: where sites were placed</a>
+<a href="#test2">Test 2: clustering</a>
+<a href="#conclusion">Conclusion</a>
+<a href="#limits">Limits</a>
+<a href="#next">Next steps</a>
+<a href="#sources">Data sources</a>
+<a href="#references">References</a>
+</nav>
+<main>
+
+<h2 id="intro">Introduction</h2>
+<p>Kenya has 12,394 health facilities on its national list. During COVID-19 only some of them were used as vaccination sites. This project asks two questions. First, are health facilities already skewed toward wealthier, better-connected people? Second, did the choice of which facilities became vaccination sites make that skew better or worse?</p>
+<p>Of the 12,394 facilities, 7,846 have map coordinates and form the pool for the analysis. 587 vaccination sites could be matched to a located facility.</p>
+
+<h2 id="litreview">Literature review</h2>
+<h3>Geographic access to vaccination in Kenya</h3>
+<p>Studies of the Kenyan rollout have mostly taken the list of vaccination sites as given and asked how well people could reach it. Muchiri et al. (2022) combined the Ministry of Health list of approved sites with population data and modelled physical access as travel time. They found that average travel time to a designated site was a key predictor of vaccination coverage, and that coverage was unequal at the sub-national level. Sun et al. (2026) used Ministry of Health site locations with a household survey and found that modelled travel time was associated with both perceived vaccine availability and uptake. Both studies treat where sites are as fixed. This project asks the earlier question: how were those sites chosen from the facilities that already existed?</p>
+<h3>Where vaccination sites were placed elsewhere</h3>
+<p>Research from the United States looks directly at site placement. Thakore et al. (2021) linked vaccine site locations in 26 states to county vaccination rates. Counties with high socioeconomic vulnerability had more sites per 10,000 residents, but the higher density did not close the gap in vaccination rates, so targeted placement was "necessary but insufficient". A county-level study of US vaccination facilities found that facilities in counties with the largest Black population shares were less likely to serve as administration locations (PLoS Medicine, 2022). DiRago et al. (2022) found that in eight large US cities early vaccination levels were lower in poorer areas, and described rollouts as reproducing existing spatial inequality. These results show that placement can both help and hurt equity, and that its effect depends on the baseline it starts from. That is the reason this project separates inherited bias from added bias.</p>
+<h3>Measuring wealth where surveys are thin</h3>
+<p>Household surveys of wealth are expensive and coarse. Chi et al. (2022) produced the Relative Wealth Index, microestimates of relative wealth for 135 low- and middle-income countries at 2.4 km resolution, and released them publicly. I use this index to describe how wealthy the area around each facility is. It is a modelled estimate, so it can mislead in places where the model has little data.</p>
+<h3>Testing spatial patterns against a null</h3>
+<p>Envelope tests compare an observed spatial summary, such as the pair correlation function, with the same summary computed on simulated patterns from a null model. Myllymäki et al. (2017) developed global envelope tests that give a single p-value for a whole range of distances rather than a test at each distance. I use this approach, with the random-labelling null described above, for the clustering test.</p>
+<h3>Gap this project addresses</h3>
+<p>In the sources reviewed here, the Kenyan work measures access to a fixed set of sites, and the US work relates site density to area characteristics. This project instead holds the facility network fixed and asks whether the real sites differ from random draws of the same facility types. That allows the bias that was already built into the health system to be separated from the bias added by choosing which facilities became vaccination sites.</p>
+
+<h2 id="hypotheses">Hypotheses and method</h2>
+<p><strong>Null hypothesis.</strong> Vaccination sites are a random draw from health facilities of the same type, where type is level of care combined with ownership. I simulate 999 such random draws. With 999 draws the smallest possible p-value is 0.001.</p>
+<p><strong>First-order hypothesis (where).</strong> Sites are closer to major towns, and in denser and wealthier places, than a random draw would give. I measure distance to towns, population within 5 km and the Meta Relative Wealth Index.</p>
+<p><strong>Second-order hypothesis (how sites relate to each other).</strong> Sites are more clustered than a random draw. I use the pair correlation function (PCF) with a 95% envelope of the random draws.</p>
+<p><strong>Inherited versus added bias.</strong> Inherited bias asks whether the facilities themselves are skewed per person by wealth and by distance to town. Added bias asks whether the real sites are more skewed than the random draws. Because the draws keep the facility network fixed, any extra skew in the real sites comes from which facilities were chosen.</p>
+
+<h2 id="data">Data</h2>
+<p>Facility attributes come from the Kenya Master Health Facility List. Coordinates come from the World Bank / energydata.info "Kenya - Healthcare Facilities" dataset, which covers 63% of facilities. Population comes from a roughly 100 m raster, wealth from the Meta Relative Wealth Index, and county boundaries from the 47-county layer. Full details are in <a href="#sources">Data sources</a> below.</p>
+
+<h2 id="eda">Exploratory analysis</h2>
+<figure>
+<img src="figures/fig1_facilities_and_sites.png" alt="Map of Kenya with health facilities in blue and vaccination sites in red over population density">
+<figcaption>Figure 1. Facilities (blue) and vaccination sites (red) over population density. Both concentrate in the west and the central highlands.</figcaption>
+</figure>
+<figure>
+<img src="figures/fig3_site_share_surface.png" alt="Smoothed map of the share of nearby facilities that are vaccination sites">
+<figcaption>Figure 3. Share of nearby facilities that are sites (red is above the 7% average). Much of the north is below average. Dark patches in sparse areas rest on few facilities.</figcaption>
+</figure>
+<figure>
+<img src="figures/fig4_sites_per_100k.png" alt="County map of vaccination sites per 100,000 people">
+<figcaption>Figure 4. Vaccination sites per 100,000 people, by county.</figcaption>
+</figure>
+<p>County-level Moran's I is 0.10 (p = 0.089), which is weak clustering. It does not control for facility types, so it is a first look only.</p>
+
+<h2 id="baseline">Inherited bias and what the rollout added</h2>
+<figure>
+<img src="figures/fig9_inherited_vs_added_bias.png" alt="Two bar charts of per-person index for facilities, vaccination sites and sites expected from random draws, by wealth fifth and by distance to the nearest major town">
+<figcaption>Figure 9. Per-person index (national average = 1). Grey bars show what 999 random draws from facilities of the same type would give, with a 95% band.</figcaption>
+</figure>
+<ul>
+<li><strong>Inherited.</strong> Facilities already favour wealthier people: 1.35 per person in the richest fifth against 0.82 in the poorest, about 1.6 times as many.</li>
+<li><strong>Added, by wealth.</strong> The poorest fifth got an index of 0.38, against 0.65 expected from the network. The gap between the wealth gradient of sites and that of random draws is +0.34 (95% interval +0.16 to +0.53, p = 0.001).</li>
+<li><strong>Added, by distance.</strong> Areas more than 200 km from a major town got 0.50, against 0.99 expected.</li>
+</ul>
+<p>The rollout amplified an inherited skew. It did so by under-serving the poorest 40% and remote areas more than by over-serving the richest.</p>
+
+<h2 id="test1">Test 1: where sites were placed</h2>
+<figure>
+<img src="figures/fig6_first_order_montecarlo.png" alt="Observed site statistics against the distribution from 999 random draws">
+<figcaption>Figure 6. Real sites (red line) against 999 random draws (grey). Sites are closer to towns (79 km versus 107 km) and in wealthier places (index 0.45 versus 0.37), both p = 0.001. Nearby population: p = 0.17.</figcaption>
+</figure>
+<figure>
+<img src="figures/fig7_county_residuals.png" alt="County map showing more or fewer sites than expected by chance">
+<figcaption>Figure 7. Counties with more (red) or fewer (blue) sites than chance. There is an excess in central and western Kenya and a shortfall in the north-east.</figcaption>
+</figure>
+<h2 id="test2">Test 2: do sites cluster?</h2>
+<p>The first-order tests ask where sites are. The second-order test asks whether sites sit closer together than a random draw would put them. The pair correlation function (PCF) compares how many pairs of sites lie at each distance with what is expected under no interaction. A value above the grey band means more pairs than chance at that distance, which is clustering.</p>
+<figure>
+<img src="figures/fig8_pcf_envelope.png" alt="Pair correlation function of vaccination sites: observed line in red above a grey envelope of random draws between about 7 and 100 kilometres">
+<figcaption>Figure 8. Observed pair correlation (red) against the 95% envelope of 999 random draws (grey), from 5 to 100 km. DCLF p = 0.004, MAD p = 0.29.</figcaption>
+</figure>
+<p>The red line sits above the band from about 7 km out to 100 km, so sites are more concentrated than chance at those distances. This fits their packing into central and western Kenya.</p>
+<table>
+<thead><tr><th>Global test</th><th>What it looks at</th><th>p-value</th></tr></thead>
+<tbody>
+<tr><td>DCLF</td><td>The total gap between observed and random across 5 to 100 km</td><td>0.004</td></tr>
+<tr><td>MAD</td><td>The single largest gap, which is dominated by the wide band at very short distances</td><td>0.29</td></tr>
+</tbody>
+</table>
+<p>DCLF picks up the small but consistent gap and rejects the random-draw null. MAD looks only at the largest gap and does not reject. The evidence for clustering is therefore mixed: sites are somewhat more clustered than chance, not clearly so.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+<p>The facility network already favours wealthier people. The vaccination rollout made this worse: the poorest 40% and remote areas received fewer sites than a random draw from the same facility types would give, and sites sit closer to towns and in wealthier places than chance would predict. This is a pattern, not evidence of intent. Roads, staffing, cold-chain storage and pilot sites could explain part of it.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Only 63% of facilities have coordinates, and private facilities are the least covered, so the inherited skew is probably understated.</li>
+<li>Sites are not doses. A site may have given few or many vaccinations.</li>
+<li>The wealth index is modelled at about 2.4 km, and distance is straight-line, not travel time.</li>
+<li>Several related tests were run, so results are exploratory.</li>
+</ul>
+
+<h2 id="next">Next steps</h2>
+<p>Use doses per site instead of site counts, use opening dates, use travel time instead of straight-line distance, and obtain fuller facility coordinates.</p>
+
+<h2 id="sources">Data sources</h2>
+<table>
+<thead><tr><th>Data</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Health facility list (12,394)</td><td>Kenya Master Health Facility List (KMHFL) export</td></tr>
+<tr><td>Facility coordinates</td><td><a href="https://energydata.info/dataset/kenya-healthcare-facilities">World Bank / energydata.info, Kenya - Healthcare Facilities</a> (Government of Kenya, 2018, CC BY 4.0)</td></tr>
+<tr><td>Vaccination sites (812 entries)</td><td>Ministry of Health site list (confirm origin)</td></tr>
+<tr><td>County boundaries</td><td>47-county layer (ken_admin1), source to confirm</td></tr>
+<tr><td>Population grid</td><td>About 100 m raster (WorldPop, confirm)</td></tr>
+<tr><td>Wealth</td><td>Meta Relative Wealth Index, about 2.4 km</td></tr>
+</tbody>
+</table>
+
+<h2 id="references">References</h2>
+<ul>
+<li>Chi, G., Fang, H., Chatterjee, S., and Blumenstock, J. E. (2022). Microestimates of wealth for all low- and middle-income countries. <em>Proceedings of the National Academy of Sciences</em>, 119(3), e2113658119. <a href="https://doi.org/10.1073/pnas.2113658119">doi:10.1073/pnas.2113658119</a></li>
+<li>DiRago, N. V., Li, M., Tom, T., Schupmann, W., Carrillo, Y., Carey, C. M., and Gaddis, S. M. (2022). COVID-19 vaccine rollouts and the reproduction of urban spatial inequality: disparities within large US cities in March and April 2021 by racial/ethnic and socioeconomic composition. <em>Journal of Urban Health</em>, 99(2), 191-207. <a href="https://doi.org/10.1007/s11524-021-00589-0">doi:10.1007/s11524-021-00589-0</a></li>
+<li>Muchiri, S. K., Muthee, R., Kiarie, H., Sitienei, J., Agweyu, A., Atkinson, P. M., Utazi, C. E., Tatem, A. J., and Alegana, V. A. (2022). Unmet need for COVID-19 vaccination coverage in Kenya. <em>Vaccine</em>, 40(13), 2011-2019. <a href="https://doi.org/10.1016/j.vaccine.2022.02.035">doi:10.1016/j.vaccine.2022.02.035</a></li>
+<li>Myllym&auml;ki, M., Mrkvi&ccaron;ka, T., Grabarnik, P., Seijo, H., and Hahn, U. (2017). Global envelope tests for spatial processes. <em>Journal of the Royal Statistical Society: Series B</em>, 79(2), 381-404. <a href="https://doi.org/10.1111/rssb.12172">doi:10.1111/rssb.12172</a></li>
+<li>Sun, J., Cao, Y., Gr&eacute;pin, K. A., Li, T., Chen, H., Zhao, Q., and Chi, P. C. (2026). Geospatial analysis of COVID-19 vaccine access in Kenya: the interplay of travel time, perceived availability, and vaccine uptake. <em>Journal of Global Health</em>, 16, 04143. <a href="https://doi.org/10.7189/jogh.16.04143">doi:10.7189/jogh.16.04143</a></li>
+<li>Thakore, N., Khazanchi, R., Orav, E. J., and Ganguli, I. (2021). Association of social vulnerability, COVID-19 vaccine site density, and vaccination rates in the United States. <em>Healthcare</em>, 9(4), 100583. <a href="https://doi.org/10.1016/j.hjdsi.2021.100583">doi:10.1016/j.hjdsi.2021.100583</a></li>
+<li>Disparities in distribution of COVID-19 vaccines across US counties: a geographic information system-based cross-sectional study (2022). <em>PLoS Medicine</em>, 19(7), e1004069. <a href="https://doi.org/10.1371/journal.pmed.1004069">doi:10.1371/journal.pmed.1004069</a> (add the author list from the DOI page)</li>
+</ul>
+
+</main>
+</div>
+</body>
+</html>
