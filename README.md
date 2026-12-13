@@ -2,7 +2,7 @@
 
 PPOL 6805 final project, Fabiha Moin.
 
-Live report: https://YOUR-USERNAME.github.io/REPO-NAME/
+Live report: https://thefabihamoin.github.io/ppol6805-finalproject/
 
 ## What is here
 
