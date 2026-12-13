@@ -4,39 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vaccination Site Placement in Kenya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbfaf7;--fg:#1d2733;--muted:#5a6672;--line:#dcd8cf;--accent:#1f5a8c;--accent2:#b3331b;--panel:#f0ede5}
-@media (prefers-color-scheme:dark){:root{--bg:#161b21;--fg:#e6e9ec;--muted:#9aa5b0;--line:#2c343d;--accent:#7fb2dd;--accent2:#f08c73;--panel:#1f262e}}
+:root{--bg:#f6f3ec;--surface:#fffdf8;--fg:#1b2a3a;--muted:#55606b;--line:#ded8ca;--accent:#1f5a8c;--accent2:#b3331b;--panel:#ece7db;--hero:#1b2a3a;--hero-fg:#f6f3ec;--hero-mute:#c9d3dc;--hero-hi:#f08c73;
+--serif:"EB Garamond",Georgia,serif;--sans:"Public Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--surface:#1a2129;--fg:#e8e6df;--muted:#a0aab4;--line:#2c353f;--accent:#8dbbe3;--accent2:#f08c73;--panel:#202932;--hero:#0c1116;--hero-fg:#f1eee6;--hero-mute:#a8b4bf;--hero-hi:#f08c73}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Times New Roman",serif}
-header{max-width:900px;margin:0 auto;padding:56px 24px 24px}
-header h1{font-size:2rem;line-height:1.2;margin:0 0 12px}
-header p{margin:2px 0;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem}
-.layout{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:0 24px 80px}
-nav{position:sticky;top:24px;align-self:start;font-family:system-ui,sans-serif;font-size:.9rem}
-nav h2{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-nav a{display:block;padding:4px 0;color:var(--fg);text-decoration:none;border-left:2px solid var(--line);padding-left:12px}
-nav a:hover{border-color:var(--accent);color:var(--accent)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.7 var(--serif)}
+.hero{background:var(--hero);color:var(--hero-fg);padding:72px 24px 56px}
+.hero-in{max-width:1100px;margin:0 auto}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--hero-hi);margin:0 0 20px}
+.hero h1{font:600 clamp(2rem,4.4vw,3.2rem)/1.12 var(--serif);margin:0 0 20px;max-width:21em;text-wrap:balance}
+.byline{font:400 .95rem/1.5 var(--sans);color:var(--hero-mute);margin:0}
+.byline a{color:var(--hero-fg)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px;max-width:760px}
+.stat b{display:block;font:600 2.6rem/1 var(--serif);color:var(--hero-hi)}
+.stat span{display:block;margin-top:6px;font:400 .85rem/1.35 var(--sans);color:var(--hero-mute)}
+.layout{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px;padding:48px 24px 96px}
+nav{position:sticky;top:24px;align-self:start;font:500 .85rem/1.3 var(--sans)}
+nav h2{font:600 .7rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;border:0;padding:0}
+nav a{display:block;padding:6px 0 6px 14px;color:var(--muted);text-decoration:none;border-left:2px solid var(--line)}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--accent2);border-left-color:var(--accent2);font-weight:600}
 main{min-width:0;max-width:720px}
-h2{font-size:1.5rem;margin:2.4em 0 .5em;padding-bottom:.2em;border-bottom:1px solid var(--line)}
-h3{font-size:1.15rem;margin:1.6em 0 .3em}
-figure{margin:1.6em 0}
+h2{font:600 1.9rem/1.2 var(--serif);margin:2.6em 0 .6em;scroll-margin-top:24px}
+main>h2:first-child{margin-top:0}
+h2::before{content:"";display:block;width:36px;height:4px;background:var(--accent2);margin-bottom:14px}
+h3{font:600 1.2rem/1.3 var(--serif);margin:1.7em 0 .3em;color:var(--accent)}
+
+ul{padding-left:1.2em}
+li{margin:.4em 0}
+strong{font-weight:600}
+a{color:var(--accent);text-underline-offset:3px}
+.findings{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent2);padding:22px 26px;margin:0 0 8px}
+.findings h3{margin:0 0 .4em;color:var(--fg);font-size:1.25rem}
+.findings ul{margin:0}
+figure{margin:2em 0;background:var(--surface);border:1px solid var(--line);padding:18px 18px 14px}
 figure img{max-width:100%;height:auto;display:block;margin:0 auto}
-figcaption{font:.88rem/1.45 system-ui,sans-serif;color:var(--muted);margin-top:.6em}
-.note{background:var(--panel);border-left:4px solid var(--accent2);padding:12px 16px;font-family:system-ui,sans-serif;font-size:.95rem}
-table{border-collapse:collapse;width:100%;font:.9rem/1.4 system-ui,sans-serif;display:block;overflow-x:auto}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-a{color:var(--accent)}
-@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static}}
+figcaption{font:400 .85rem/1.5 var(--sans);color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.note{background:var(--panel);border-left:4px solid var(--accent);padding:12px 16px;font:400 .95rem/1.5 var(--sans)}
+table{border-collapse:collapse;width:100%;font:400 .88rem/1.45 var(--sans);display:block;overflow-x:auto;background:var(--surface);border:1px solid var(--line)}
+th{background:var(--panel);font-weight:600}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+#references li{font-size:.92rem;line-height:1.55}
+@media(max-width:860px){.layout{grid-template-columns:1fr;gap:24px}nav{position:static}nav a{display:inline-block;margin-right:10px;border:0;padding:4px 0}.stats{grid-template-columns:1fr}body{font-size:18px}}
 </style>
 </head>
 <body>
-<header>
+<header class="hero"><div class="hero-in">
+<p class="eyebrow">PPOL 6805 &middot; Final project</p>
 <h1>Did the COVID-19 vaccination rollout in Kenya add bias to where sites were placed?</h1>
-<p>PPOL 6805: Final Project</p>
-<p>Fabiha Moin</p>
-<p><a href="https://github.com/YOUR-USERNAME/REPO-NAME">Code on GitHub</a></p>
-</header>
+<p class="byline">Fabiha Moin &middot; <a href="https://github.com/thefabihamoin/ppol6805-finalproject">Code on GitHub</a></p>
+<div class="stats">
+<div class="stat"><b>12,394</b><span>health facilities on Kenya's national list</span></div>
+<div class="stat"><b>7,846</b><span>with coordinates, used as the pool</span></div>
+<div class="stat"><b>587</b><span>vaccination sites matched and located</span></div>
+</div>
+</div></header>
 <div class="layout">
 <nav aria-label="Table of contents">
 <h2>Contents</h2>
@@ -56,6 +83,15 @@ a{color:var(--accent)}
 </nav>
 <main>
 
+<div class="findings">
+<h3>Key findings</h3>
+<ul>
+<li>Facilities already favour wealthier people: 1.6 times as many per person in the richest fifth as in the poorest.</li>
+<li>The rollout made it worse. The poorest fifth got 0.38 sites per person against 0.65 expected, and areas over 200 km from a major town got 0.50 against 0.99.</li>
+<li>Sites are closer to towns (79 km versus 107 km) and in wealthier places than chance would give. Clustering evidence is mixed.</li>
+<li>This is a pattern, not evidence of intent.</li>
+</ul>
+</div>
 <h2 id="intro">Introduction</h2>
 <p>Kenya has 12,394 health facilities on its national list. During COVID-19 only some of them were used as vaccination sites. This project asks two questions. First, are health facilities already skewed toward wealthier, better-connected people? Second, did the choice of which facilities became vaccination sites make that skew better or worse?</p>
 <p>Of the 12,394 facilities, 7,846 have map coordinates and form the pool for the analysis. 587 vaccination sites could be matched to a located facility.</p>
@@ -173,5 +209,12 @@ a{color:var(--accent)}
 
 </main>
 </div>
+<script>
+(function(){var links=[].slice.call(document.querySelectorAll('nav a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+function on(){var y=window.scrollY+120,cur=secs[0];secs.forEach(function(s){if(s.offsetTop<=y)cur=s});
+links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id)})}
+window.addEventListener('scroll',on,{passive:true});on()})();
+</script>
 </body>
 </html>
